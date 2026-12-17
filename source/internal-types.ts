@@ -168,9 +168,12 @@ export type OwnEnumerableKeys<Type extends object> = Type extends Function ? Fun
 export type OwnEnumerableValues<Type> = Type extends readonly unknown[] | IndexedCollection
 	? ArrayEntryValue<Type>
 	: Type extends object
-		? [Extract<OwnEnumerableKeys<Type>, string | number>] extends [never]
-			? never
-			: PresentValues<Type>[Extract<OwnEnumerableKeys<Type>, string | number>]
+		? keyof Type extends never
+			// A type with no declared keys, such as `object` or `{}`, can hold any value under any key, as `ObjectKeys` describes.
+			? unknown
+			: [Extract<OwnEnumerableKeys<Type>, string | number>] extends [never]
+				? never
+				: PresentValues<Type>[Extract<OwnEnumerableKeys<Type>, string | number>]
 		: never;
 
 // A homomorphic `-?` mapping removes only the `undefined` that optionality adds, and it stays readable for a generic input, which `Required<Type>[keyof Type]` does not.

@@ -175,6 +175,17 @@ test('objectEntries() reports no entries for a type whose only keys are symbols'
 	assert.deepEqual(objectEntries(object), []);
 });
 
+test('objectEntries() reports any entry for a type with no declared keys', () => {
+	// Unlike a type whose only keys are symbols, a type that declares no keys at all can hold any entry.
+	const value: object = {a: 1};
+	expectTypeOf(objectEntries(value)).toEqualTypeOf<Array<[string, unknown]>>();
+	assert.deepEqual(objectEntries(value), [['a', 1]]);
+
+	const empty: {} = {a: 1};
+	expectTypeOf(objectEntries(empty)).toEqualTypeOf<Array<[string, unknown]>>();
+	assert.deepEqual(objectEntries(empty), [['a', 1]]);
+});
+
 test('objectEntries() keeps the array path for a union that holds one', () => {
 	const mixed = {a: 1} as {a: number} | string[];
 

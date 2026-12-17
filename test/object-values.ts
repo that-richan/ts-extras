@@ -227,6 +227,17 @@ test('objectValues() reports no values for a type whose only keys are symbols', 
 	assert.deepEqual(objectValues(object), []);
 });
 
+test('objectValues() reports unknown values for a type with no declared keys', () => {
+	// Unlike a type whose only keys are symbols, a type that declares no keys at all says nothing about its values.
+	const value: object = {a: 1};
+	expectTypeOf(objectValues(value)).toEqualTypeOf<unknown[]>();
+	assert.deepEqual(objectValues(value), [1]);
+
+	const empty: {} = {a: 1};
+	expectTypeOf(objectValues(empty)).toEqualTypeOf<unknown[]>();
+	assert.deepEqual(objectValues(empty), [1]);
+});
+
 test('objectValues() keeps the array path for a union that holds one', () => {
 	const mixed = {a: 1} as {a: number} | string[];
 

@@ -176,3 +176,16 @@ test('objectKeys() reports string keys for an any value', () => {
 	expectTypeOf(keys).toEqualTypeOf<string[]>();
 	assert.equal(keys.includes('foo'), true);
 });
+
+test('objectKeys() reports any string key for a type with no declared keys', () => {
+	// The value you get from the common `typeof data === 'object' && data !== null` check has no known keys, but it can hold any. `never[]` would claim it has none.
+	const value: object = {a: 1};
+	expectTypeOf(objectKeys(value)).toEqualTypeOf<string[]>();
+	assert.deepEqual(objectKeys(value), ['a']);
+
+	const empty: {} = {a: 1};
+	expectTypeOf(objectKeys(empty)).toEqualTypeOf<string[]>();
+	assert.deepEqual(objectKeys(empty), ['a']);
+
+	expectTypeOf<ObjectKeys<object>>().toEqualTypeOf<string>();
+});

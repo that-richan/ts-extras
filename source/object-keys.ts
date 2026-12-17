@@ -58,6 +58,9 @@ type TupleKeys = ObjectKeys<readonly ['a', 'b']>;
 ```
 */
 // The overload below picks the array path from the parameter's own type, and a union that merges an array with a plain object does not match it, so it takes the object path. `OwnEnumerableKeys` would report every `Array.prototype` member for the array member, and all of those live on the prototype. Routing per member gives each one the answer its own path gives.
+// A type that declares no keys at all, such as `object` or `{}`, says nothing about the keys its value holds, so any string key is possible. `never` would claim the value has none, which is what a type whose only keys are symbols describes, not one with no declared keys. `objectMapValues` types its callback key the same way.
 export type ObjectKeys<T extends object> = T extends readonly unknown[] | IndexedCollection
 	? ArrayEntryKey<T>
-	: `${Exclude<OwnEnumerableKeys<T>, symbol>}`;
+	: keyof T extends never
+		? string
+		: `${Exclude<OwnEnumerableKeys<T>, symbol>}`;
